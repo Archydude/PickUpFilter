@@ -74,11 +74,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.7.3.zip`
+**File:** `dist\PickUpFilter-1.7.4.zip`
 
 **Display name**
 ```
-PickUp Filter 1.7.3
+PickUp Filter 1.7.4
 ```
 
 **Release type:** `Release`
@@ -87,6 +87,9 @@ PickUp Filter 1.7.3
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.7.4
+- Fixed: with **Loot window afterwards** set to **Close it**, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.
+
 1.7.3
 - **Quest items: Always pick up** now also picks up regular items needed to finish an active quest objective (like Okra for Westfall Stew), sums the required amount when multiple active quests need the same item, and stops once you have enough.
 

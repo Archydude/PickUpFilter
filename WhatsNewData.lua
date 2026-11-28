@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.7.3",
+	version = "1.7.4",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.7.4",
+			"Fixed: with |cffffd100Loot window afterwards|r set to |cffffd100Close it|r, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.",
+		},
 		{ "1.7.3",
 			"|cffffd100Quest items: Always pick up|r now also picks up regular items needed to finish an active quest objective (like Okra for Westfall Stew), sums the required amount when multiple active quests need the same item, and stops once you have enough.",
 		},
@@ -42,11 +45,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 		{ "1.5.0",
 			"The Always pick up and Never pick up boxes now find any item in the game, not just what's in your bags, so you can list things you've never had. Matches from your bags come first, and the list of matches scrolls.",
 			"Item lists have a window of their own: the options page shows how many items each list has, and |cffffd100Open list|r shows the whole list, however long. Find items in it by name or ID, move one to the other list with the arrow button, take one off with the X, or empty the list with |cffffd100Remove all|r.",
-		},
-		{ "1.4.0",
-			"Items that stack are now judged by what a full stack would be worth, however many dropped: one cloth worth 30c that stacks to 20 counts as 6s. The default |cffffd100Whole stack|r amount is now 5s, and rules still on the old 1s default move to 5s.",
-			"New TSM price: |cffffd100Region sale average|r, what an item actually sells for across your region.",
-			"The \"left behind\" chat line and |cffffd100/puf check|r now say which price they used, like \"TSM market value\" or \"vendor price\".",
 		},
 	},
 })

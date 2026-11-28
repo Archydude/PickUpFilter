@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+- Fixed: with **Loot window afterwards** set to **Close it**, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.
+
 ## 1.7.3
 - **Quest items: Always pick up** now also picks up regular items needed to finish an active quest objective (like Okra for Westfall Stew), sums the required amount when multiple active quests need the same item, and stops once you have enough.
 

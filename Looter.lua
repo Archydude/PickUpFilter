@@ -53,7 +53,8 @@ local function reportLeft(left)
 end
 
 local function closeIfDone()
-	if session and ns.db.afterLoot == "close" and not session.keepOpen and next(session.pending) == nil then
+	if session and session.evaluated and ns.db.afterLoot == "close"
+		and not session.keepOpen and next(session.pending) == nil then
 		CloseLoot()
 	end
 end
@@ -240,6 +241,7 @@ local function processLoot(current, allowDefer)
 		end)
 	end
 
+	current.evaluated = true
 	for _, entry in ipairs(take) do current.pending[entry.slot] = true end
 	for _, entry in ipairs(take) do LootSlot(entry.slot) end
 	reportLeft(left)
@@ -260,6 +262,8 @@ ns.On("LOOT_SLOT_CLEARED", function(slot)
 	session.pending[slot] = nil
 	closeIfDone()
 end)
+
+ns.On("LOOT_OPENED", closeIfDone)
 
 -- Full bags, or as many of an item as you can carry: what's wanted stays in the loot window.
 ns.On("UI_ERROR_MESSAGE", function(_, message)
