@@ -1,8 +1,8 @@
-## Interface: 120105, 16001
+## Interface: 120105, 120107, 16001
 ## Title: PickUp Filter
 ## Notes: Auto loot that leaves the junk behind: picks up items by quality and price (vendor, TSM, Auctionator), with your own always and never lists. Type /puf.
 ## Author: Archdude
-## Version: 1.7.4
+## Version: 1.7.5
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10
 ## Category-enUS: Inventory
 ## X-License: MIT

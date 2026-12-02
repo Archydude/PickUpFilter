@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.5
+- Updated for Retail patch 12.1.7.
+
 ## 1.7.4
 - Fixed: with **Loot window afterwards** set to **Close it**, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.
 

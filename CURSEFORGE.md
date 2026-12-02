@@ -74,19 +74,22 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.7.4.zip`
+**File:** `dist\PickUpFilter-1.7.5.zip`
 
 **Display name**
 ```
-PickUp Filter 1.7.4
+PickUp Filter 1.7.5
 ```
 
 **Release type:** `Release`
 
-**Game versions:** Retail `12.1.5`, Forever `1.60.1`.
+**Game versions:** Retail `12.1.5` and `12.1.7`, Forever `1.60.1`.
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.7.5
+- Updated for Retail patch 12.1.7.
+
 1.7.4
 - Fixed: with **Loot window afterwards** set to **Close it**, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.
 
