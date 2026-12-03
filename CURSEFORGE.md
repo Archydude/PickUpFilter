@@ -42,6 +42,7 @@ Defaults: grey and white items need 1s (5s for a full stack); green and better a
 ### Always picked up
 - **Gathering is never filtered:** herbs, ore, fish, skins, lockboxes, and beasts (when Skinning) come in whole.
 - **Uncollected appearances**, even on grey gear.
+- **Mage comprehension scrolls** on WoW Forever.
 - **Crafting reagents:** take all, or only the ones your checked professions craft with.
 - **What All The Things says you need**, if you use it.
 
@@ -74,11 +75,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.7.5.zip`
+**File:** `dist\PickUpFilter-1.8.0.zip`
 
 **Display name**
 ```
-PickUp Filter 1.7.5
+PickUp Filter 1.8.0
 ```
 
 **Release type:** `Release`
@@ -87,6 +88,9 @@ PickUp Filter 1.7.5
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.8.0
+- **Mage comprehension scrolls (WoW Forever):** new option under **Other rules** to always pick up scrolls a Mage can decipher with Comprehension, on any class (on from the start).
+
 1.7.5
 - Updated for Retail patch 12.1.7.
 

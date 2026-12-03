@@ -16,6 +16,7 @@ ns.ADDON_NAME = ADDON_NAME
 ns.TITLE = "PickUp Filter"
 ns.ICON = "Interface\\Icons\\INV_Misc_Bag_10"
 ns.PREFIX = "|cff33ff99PickUp Filter:|r "
+ns.IS_FOREVER = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 function ns.Print(text)
 	DEFAULT_CHAT_FRAME:AddMessage(ns.PREFIX .. text)
@@ -81,6 +82,7 @@ ns.DEFAULTS = {
 	reportLeft = false,      -- chat line listing what was left behind
 	gathering = true,        -- take everything from herbs, ore, fishing, skinning and opened things
 	appearances = true,      -- always pick up items with an uncollected appearance
+	mageScrolls = true,      -- always pick up Mage comprehension scrolls
 	reagents = "rules",      -- "rules" | "all" | "mine": always pick up crafting reagents
 	reagentSkip = {},        -- [skillLineID] = true: character professions unchecked under "my professions"
 	att = true,              -- always pick up what All The Things says you need

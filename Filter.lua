@@ -275,6 +275,38 @@ function ns.NeededForQuest(name, itemID)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Mage comprehension scrolls (Season of Discovery / Forever)
+---------------------------------------------------------------------------
+
+local MAGE_SCROLLS = {
+	[211780] = true, -- Scroll: KWYJIBO
+	[211784] = true, -- Scroll: WUBBA WUBBA
+	[211785] = true, -- Scroll: CWAL
+	[211786] = true, -- Scroll: CHAP BALK WELLES
+	[211787] = true, -- Scroll: LOWER PING WHOMEVER
+	[211853] = true, -- Scroll: VOCE WELL
+	[211854] = true, -- Scroll: OMIT KESA
+	[211855] = true, -- Scroll: STHENIC LUNATE
+	[213543] = true, -- Scroll: UPDOG
+	[213544] = true, -- Scroll: TOPAZ YORAK
+	[213545] = true, -- Scroll: PEATCHY ATTAX
+	[213546] = true, -- Scroll: SHOOBEEDOOP
+	[213547] = true, -- Scroll: THAW WORDS
+	[215257] = true, -- Scroll of Comprehension
+	[216879] = true, -- Mysterious Troll Scroll
+	[230946] = true, -- Scroll: SEENECS FO ROFTS
+	[231304] = true, -- Scroll: SERELS PATALIS GNEMIND
+	[281015] = true, -- Scroll: DOST OREM
+	[281016] = true, -- Scroll: FORGOT HOOF THUD
+	[281017] = true, -- Scroll: KEEP CLEF FOCI
+	[281018] = true, -- Scroll: RARE SERVICHI RADAR
+}
+
+function ns.IsMageComprehensionScroll(itemID)
+	return ns.IS_FOREVER == true and itemID ~= nil and MAGE_SCROLLS[itemID] == true
+end
+
 function ns.Decide(item, questTaken)
 	local db = ns.db
 	if item.kind == "money" then return true, "money" end
@@ -304,6 +336,9 @@ function ns.Decide(item, questTaken)
 	end
 	if db.appearances and ns.UncollectedAppearance(item.link) then
 		return true, "appearance you haven't collected"
+	end
+	if db.mageScrolls and ns.IsMageComprehensionScroll(item.itemID) then
+		return true, "Mage comprehension scroll"
 	end
 	if item.reagent then
 		if db.reagents == "all" or db.reagents == true then

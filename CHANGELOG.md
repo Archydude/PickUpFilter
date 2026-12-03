@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.0
+- **Mage comprehension scrolls (WoW Forever):** new option under **Other rules** to always pick up scrolls a Mage can decipher with Comprehension, on any class (on from the start).
+
 ## 1.7.5
 - Updated for Retail patch 12.1.7.
 

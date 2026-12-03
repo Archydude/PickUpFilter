@@ -408,6 +408,13 @@ local function buildOtherRules(y)
 		function() return ns.db.appearances end, function(v) ns.db.appearances = v end)
 	looks:SetPoint("TOPLEFT", COLUMNS.quality - 4, ty)
 	ty = ty - 28
+	if ns.IS_FOREVER then
+		local scrolls = checkbox("Always pick up Mage comprehension scrolls",
+			"Scrolls a Mage can decipher with Comprehension are picked up whatever their quality or price.",
+			function() return ns.db.mageScrolls end, function(v) ns.db.mageScrolls = v end)
+		scrolls:SetPoint("TOPLEFT", COLUMNS.quality - 4, ty)
+		ty = ty - 28
+	end
 	local att = checkbox("Always pick up what All The Things says you need",
 		"Items All The Things counts as missing from your collection, or needed for something you haven't collected yet, are picked up whatever their quality or price. Follows your All The Things settings. Needs All The Things.",
 		function() return ns.db.att end, function(v) ns.db.att = v end)

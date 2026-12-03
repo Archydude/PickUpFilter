@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.7.5",
+	version = "1.8.0",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.8.0",
+			"|cffffd100Mage comprehension scrolls (WoW Forever):|r new option under |cffffd100Other rules|r to always pick up scrolls a Mage can decipher with Comprehension, on any class (on from the start).",
+		},
 		{ "1.7.5",
 			"Updated for Retail patch 12.1.7.",
 		},
@@ -41,9 +44,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 		{ "1.5.2",
 			"Fixed: characters were saved under their first name only, so characters with the same first name on a realm shared one profile choice and one on/off setting. Each character now has its own, starting from what it shared before.",
 			"Fixed: when the game didn't give the realm's name at login, a character could run on the Default profile for that session. It now keeps its own profile and on/off setting.",
-		},
-		{ "1.5.1",
-			"Fixed an error when opening the options during combat (\"tried to call the protected function 'OpenSettingsPanel()'\"). The options now open as soon as the fight ends.",
 		},
 	},
 })
