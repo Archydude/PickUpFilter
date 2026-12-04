@@ -107,51 +107,88 @@ local function hasItemSource(...)
 	return false
 end
 
-local SKINNING = 393 -- SkillLine ID for Skinning, so beasts can be cleared for skinning
-local BEAST_TYPES = {
+local SKINNING = 393 -- SkillLine ID for Skinning, so skinnable corpses can be cleared
+local SKINNABLE_TYPES = {
+	-- Beast (CreatureType 1)
 	Beast = true,
-	Wildtier = true, -- deDE
-	Bestia = true,   -- esES / esMX / itIT
-	["Bête"] = true, -- frFR
-	["야수"] = true,  -- koKR
-	Fera = true,     -- ptBR
-	["Зверь"] = true,-- ruRU
-	["野兽"] = true,  -- zhCN
-	["野獸"] = true,  -- zhTW
+	Wildtier = true,     -- deDE
+	Bestia = true,       -- esES / esMX / itIT
+	["Bête"] = true,     -- frFR
+	["야수"] = true,      -- koKR
+	Fera = true,         -- ptBR
+	["Животное"] = true, -- ruRU
+	["Зверь"] = true,
+	["野兽"] = true,      -- zhCN
+	["野獸"] = true,      -- zhTW
+	-- Dragonkin (CreatureType 2)
+	Dragonkin = true,
+	Drachkin = true,     -- deDE
+	Dragonante = true,   -- esES / esMX
+	Draconien = true,    -- frFR
+	["용족"] = true,      -- koKR
+	Draconiano = true,   -- ptBR
+	["Дракон"] = true,   -- ruRU
+	["龙类"] = true,      -- zhCN
+	["龍類"] = true,      -- zhTW
 }
-local recentBeasts = {} -- [guid] = true for beasts seen recently
+local NON_SKINNABLE_FAMILIES = {
+	-- Spider (CreatureFamily 3)
+	Spider = true,
+	Spinne = true,       -- deDE
+	["Araña"] = true,    -- esES / esMX
+	["Araignée"] = true, -- frFR
+	["거미"] = true,      -- koKR
+	Aranha = true,       -- ptBR
+	["Паук"] = true,     -- ruRU
+	["蜘蛛"] = true,      -- zhCN / zhTW
+	-- Crab (CreatureFamily 8)
+	Crab = true,
+	Krebs = true,        -- deDE
+	Cangrejo = true,     -- esES / esMX
+	Crabe = true,        -- frFR
+	["게"] = true,        -- koKR
+	Caranguejo = true,   -- ptBR
+	["Краб"] = true,     -- ruRU
+	["螃蟹"] = true,      -- zhCN / zhTW
+}
+local recentSkinnable = {} -- [guid] = true for skinnable corpses seen recently
 
-local function recordIfBeast(unit)
+local function recordIfSkinnable(unit)
 	if not (UnitGUID and UnitCreatureType) then return end
 	local guid = UnitGUID(unit)
 	local kind = UnitCreatureType(unit)
-	if issecretvalue and (issecretvalue(guid) or issecretvalue(kind)) then return end
-	if type(guid) == "string" and kind and BEAST_TYPES[kind] then
-		recentBeasts[guid] = true
+	local family = UnitCreatureFamily and UnitCreatureFamily(unit)
+	if issecretvalue and (issecretvalue(guid) or issecretvalue(kind) or issecretvalue(family)) then return end
+	if type(guid) == "string" and kind and SKINNABLE_TYPES[kind]
+		and not (family and NON_SKINNABLE_FAMILIES[family]) then
+		recentSkinnable[guid] = true
 	end
 end
 
-ns.On("PLAYER_TARGET_CHANGED", function() recordIfBeast("target") end)
-ns.On("UPDATE_MOUSEOVER_UNIT", function() recordIfBeast("mouseover") end)
-ns.On("PLAYER_ENTERING_WORLD", function() recentBeasts = {} end)
+ns.On("PLAYER_TARGET_CHANGED", function() recordIfSkinnable("target") end)
+ns.On("UPDATE_MOUSEOVER_UNIT", function() recordIfSkinnable("mouseover") end)
+ns.On("PLAYER_ENTERING_WORLD", function() recentSkinnable = {} end)
 
-local function hasBeastSource(...)
+local function hasSkinnableSource(...)
 	for i = 1, select("#", ...), 2 do
 		local guid = select(i, ...)
-		if type(guid) == "string" and recentBeasts[guid] then return true end
+		if type(guid) == "string" and recentSkinnable[guid] then return true end
 	end
 	return false
 end
 
-local function isBeastSlot(slot)
+local function isSkinnableSlot(slot)
 	if not (ns.HasProfession and ns.HasProfession(SKINNING)) then return false end
 	if GetLootSourceInfo then
-		return hasBeastSource(GetLootSourceInfo(slot))
+		return hasSkinnableSource(GetLootSourceInfo(slot))
 	end
 	for _, unit in ipairs({ "mouseover", "target" }) do
 		if UnitIsDead and UnitIsDead(unit) then
 			local kind = UnitCreatureType and UnitCreatureType(unit)
-			if not (issecretvalue and issecretvalue(kind)) and kind and BEAST_TYPES[kind] then
+			local family = UnitCreatureFamily and UnitCreatureFamily(unit)
+			if not (issecretvalue and (issecretvalue(kind) or issecretvalue(family)))
+				and kind and SKINNABLE_TYPES[kind]
+				and not (family and NON_SKINNABLE_FAMILIES[family]) then
 				return true
 			end
 		end
@@ -175,9 +212,9 @@ local function processLoot(current, allowDefer)
 	if session ~= current then return end
 	local gathering = ns.db.gathering
 	if gathering and ns.HasProfession and ns.HasProfession(SKINNING) then
-		recordIfBeast("mouseover")
-		recordIfBeast("target")
-		recordIfBeast("softinteract")
+		recordIfSkinnable("mouseover")
+		recordIfSkinnable("target")
+		recordIfSkinnable("softinteract")
 	end
 	local takeAll = not ns.char.enabled or (gathering and isGathering())
 
@@ -188,7 +225,7 @@ local function processLoot(current, allowDefer)
 		for slot = 1, GetNumLootItems() do
 			local item = ns.SlotItem(slot)
 			if item.kind == "item" and not item.locked and not item.known and item.itemID
-				and not (gathering and isBeastSlot(slot)) then
+				and not (gathering and isSkinnableSlot(slot)) then
 				local row = ns.QualityRow(item.quality)
 				if row and row.action == "value" then
 					C_Item.RequestLoadItemDataByID(item.itemID)
@@ -209,7 +246,7 @@ local function processLoot(current, allowDefer)
 		if item.kind ~= "none" and not item.locked then
 			local wanted, reason, value, priceName
 			local questNeeded = false
-			if takeAll or (gathering and isBeastSlot(slot)) then
+			if takeAll or (gathering and isSkinnableSlot(slot)) then
 				wanted = true
 			else
 				wanted, reason, value, priceName = ns.Decide(item, questTaken)

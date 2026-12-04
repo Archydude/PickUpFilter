@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.8.0",
+	version = "1.8.1",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.8.1",
+			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, |cffffd100Dragonkin|r corpses are now also looted whole so you can skin them, while non-skinnable |cffffd100Spider|r and |cffffd100Crab|r corpses stay filtered normally.",
+		},
 		{ "1.8.0",
 			"|cffffd100Mage comprehension scrolls (WoW Forever):|r new option under |cffffd100Other rules|r to always pick up scrolls a Mage can decipher with Comprehension, on any class (on from the start).",
 		},
@@ -40,10 +43,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 			"Fixed: only real gathering actions (herbalism, mining, skinning, fishing, opening, pick pocket and disenchanting) count as gathering loot, so casting an attack while looting a mob no longer bypasses your filter.",
 			"Fixed: Uncommon and better items set to |cffffd100Always pick up|r are now looted most valuable first when bags are nearly full.",
 			"Fixed: items whose details haven't loaded yet wait briefly before falling back to your unpriced-item rule, and editing your item lists no longer causes redundant redraws.",
-		},
-		{ "1.5.2",
-			"Fixed: characters were saved under their first name only, so characters with the same first name on a realm shared one profile choice and one on/off setting. Each character now has its own, starting from what it shared before.",
-			"Fixed: when the game didn't give the realm's name at login, a character could run on the Default profile for that session. It now keeps its own profile and on/off setting.",
 		},
 	},
 })

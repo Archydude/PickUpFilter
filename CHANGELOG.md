@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1
+- With **Take everything when gathering** on and **Skinning** learned, **Dragonkin** corpses are now also looted whole so you can skin them, while non-skinnable **Spider** and **Crab** corpses stay filtered normally.
+
 ## 1.8.0
 - **Mage comprehension scrolls (WoW Forever):** new option under **Other rules** to always pick up scrolls a Mage can decipher with Comprehension, on any class (on from the start).
 
