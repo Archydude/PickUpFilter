@@ -307,6 +307,42 @@ function ns.IsMageComprehensionScroll(itemID)
 	return ns.IS_FOREVER == true and itemID ~= nil and MAGE_SCROLLS[itemID] == true
 end
 
+---------------------------------------------------------------------------
+-- Openable containers (clams, lockboxes, junkboxes, crates, bloated fish)
+---------------------------------------------------------------------------
+
+local containerCache = {}
+
+local function tooltipSaysContainer(link)
+	if not (link and C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return false end
+	local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+	local lines = ok and data and data.lines
+	if not lines then return false end
+	local openable = ITEM_OPENABLE
+	local locked = LOCKED
+	for _, line in ipairs(lines) do
+		local text = line.leftText
+		if text and not (issecretvalue and issecretvalue(text))
+			and ((openable and text == openable) or (locked and text == locked)) then
+			return true
+		end
+	end
+	return false
+end
+
+function ns.IsContainer(item)
+	if not item then return false end
+	local id = item.itemID
+	if id and ns.CONTAINERS and ns.CONTAINERS[id] then return true end
+	if id and containerCache[id] ~= nil then return containerCache[id] end
+	if item.link and C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+		local isOpenable = tooltipSaysContainer(item.link)
+		if id then containerCache[id] = isOpenable end
+		return isOpenable
+	end
+	return false
+end
+
 function ns.Decide(item, questTaken)
 	local db = ns.db
 	if item.kind == "money" then return true, "money" end
@@ -339,6 +375,9 @@ function ns.Decide(item, questTaken)
 	end
 	if db.mageScrolls and ns.IsMageComprehensionScroll(item.itemID) then
 		return true, "Mage comprehension scroll"
+	end
+	if db.containers and ns.IsContainer(item) then
+		return true, "container"
 	end
 	if item.reagent then
 		if db.reagents == "all" or db.reagents == true then

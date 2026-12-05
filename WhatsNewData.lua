@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.8.1",
+	version = "1.9.0",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.9.0",
+			"|cffffd100Containers:|r new option under |cffffd100Other rules|r to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).",
+		},
 		{ "1.8.1",
 			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, |cffffd100Dragonkin|r corpses are now also looted whole so you can skin them, while non-skinnable |cffffd100Spider|r and |cffffd100Crab|r corpses stay filtered normally.",
 		},
@@ -37,12 +40,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 			"Fixed: AoE looting a mob alongside a chest or gathering node no longer bypasses your filter for the whole pull, and Pick Pocket loot is filtered normally.",
 			"Fixed: you can click with an item on your cursor to drop it into the Always pick up or Never pick up boxes, and a character's profile resolves reliably at login.",
 			"Fixed: removed the unused count argument from |cffffd100/puf check|r.",
-		},
-		{ "1.6.0",
-			"|cffffd100Craftonomics prices:|r PickUp Filter can now price loot with |cffffd100Craftonomics|r (including Craftonomics' own auction house scans), in your priority order or highest-price mode.",
-			"Fixed: only real gathering actions (herbalism, mining, skinning, fishing, opening, pick pocket and disenchanting) count as gathering loot, so casting an attack while looting a mob no longer bypasses your filter.",
-			"Fixed: Uncommon and better items set to |cffffd100Always pick up|r are now looted most valuable first when bags are nearly full.",
-			"Fixed: items whose details haven't loaded yet wait briefly before falling back to your unpriced-item rule, and editing your item lists no longer causes redundant redraws.",
 		},
 	},
 })

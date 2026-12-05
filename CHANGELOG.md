@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0
+- **Containers:** new option under **Other rules** to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).
+
 ## 1.8.1
 - With **Take everything when gathering** on and **Skinning** learned, **Dragonkin** corpses are now also looted whole so you can skin them, while non-skinnable **Spider** and **Crab** corpses stay filtered normally.
 

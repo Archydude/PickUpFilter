@@ -83,6 +83,7 @@ ns.DEFAULTS = {
 	gathering = true,        -- take everything from herbs, ore, fishing, skinning and opened things
 	appearances = true,      -- always pick up items with an uncollected appearance
 	mageScrolls = true,      -- always pick up Mage comprehension scrolls
+	containers = true,       -- always pick up openable containers (clams, lockboxes, crates)
 	reagents = "rules",      -- "rules" | "all" | "mine": always pick up crafting reagents
 	reagentSkip = {},        -- [skillLineID] = true: character professions unchecked under "my professions"
 	att = true,              -- always pick up what All The Things says you need

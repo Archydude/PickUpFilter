@@ -42,6 +42,7 @@ Defaults: grey and white items need 1s (5s for a full stack); green and better a
 ### Always picked up
 - **Gathering is never filtered:** herbs, ore, fish, skins, lockboxes, and beasts/dragonkin (when Skinning) come in whole.
 - **Uncollected appearances**, even on grey gear.
+- **Containers:** clams, lockboxes, crates and bloated fish.
 - **Mage comprehension scrolls** on WoW Forever.
 - **Crafting reagents:** take all, or only the ones your checked professions craft with.
 - **What All The Things says you need**, if you use it.
@@ -75,11 +76,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.8.1.zip`
+**File:** `dist\PickUpFilter-1.9.0.zip`
 
 **Display name**
 ```
-PickUp Filter 1.8.1
+PickUp Filter 1.9.0
 ```
 
 **Release type:** `Release`
@@ -88,6 +89,9 @@ PickUp Filter 1.8.1
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.9.0
+- **Containers:** new option under **Other rules** to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).
+
 1.8.1
 - With **Take everything when gathering** on and **Skinning** learned, **Dragonkin** corpses are now also looted whole so you can skin them, while non-skinnable **Spider** and **Crab** corpses stay filtered normally.
 
