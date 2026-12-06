@@ -421,7 +421,7 @@ local function buildOtherRules(y)
 		ty = ty - 28
 	end
 	local att = checkbox("Always pick up what All The Things says you need",
-		"Items All The Things counts as missing from your collection, or needed for something you haven't collected yet, are picked up whatever their quality or price. Follows your All The Things settings. Needs All The Things.",
+		"Items All The Things counts as missing from your collection, or needed for something you haven't collected yet, are picked up until you have enough (counting bags and bank), whatever their quality or price. Follows your All The Things settings. Needs All The Things.",
 		function() return ns.db.att end, function(v) ns.db.att = v end)
 	att:SetPoint("TOPLEFT", COLUMNS.quality - 4, ty)
 	ty = ty - 28

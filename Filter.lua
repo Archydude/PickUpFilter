@@ -88,15 +88,139 @@ function ns.ATTLoaded()
 	return type(att) == "table" and type(att.GetLinkReference) == "function"
 end
 
--- True when All The Things counts the item as something you still need: not collected itself,
--- or holding or buying things you haven't collected, under your All The Things settings.
-function ns.ATTNeeds(link)
+local function attOwnedCount(itemID)
+	if itemID and C_Item and C_Item.GetItemCount then
+		return C_Item.GetItemCount(itemID, true, nil, true, true) or 0
+	end
+	return 0
+end
+
+local function attNodeComplete(o)
+	local total = o.total
+	if total and total > 0 then return (o.progress or 0) >= total end
+	if o.collectible then return not not o.collected end
+	if o.trackable then return not not o.saved end
+	return true
+end
+
+local function attCostForItem(o, matchIDs)
+	local amount, provider = 0, false
+	if type(o.cost) == "table" then
+		for _, c in ipairs(o.cost) do
+			if type(c) == "table" and c[1] == "i" and matchIDs[c[2]] then
+				amount = amount + (c[3] or 1)
+			end
+		end
+	end
+	if type(o.qss) == "table" then
+		for _, id in ipairs(o.qss) do
+			if matchIDs[id] then
+				amount = amount + 1
+				break
+			end
+		end
+	end
+	if type(o.providers) == "table" then
+		for _, p in ipairs(o.providers) do
+			if type(p) == "table" and p[1] == "i" and matchIDs[p[2]] then
+				provider = true
+				break
+			end
+		end
+	end
+	return amount, provider
+end
+
+local function scanATTChildren(nodes, matchIDs, seenHashes, state, isOwnedCost)
+	for _, o in ipairs(nodes) do
+		if type(o) == "table" and o.visible and not attNodeComplete(o) then
+			local costAmount, hasProvider = attCostForItem(o, matchIDs)
+			if costAmount > 0 or hasProvider then
+				if costAmount > 0 then
+					local h = o.hash
+					if not h or not seenHashes[h] then
+						if h then seenHashes[h] = true end
+						state.cost = state.cost + costAmount
+					end
+				end
+				if hasProvider then state.provider = true end
+			elseif o.filledType == "COST" then
+				local prevCost, prevProvider = state.cost, state.provider
+				if type(o.g) == "table" and #o.g > 0 then
+					scanATTChildren(o.g, matchIDs, seenHashes, state, isOwnedCost)
+				end
+				if state.cost == prevCost and state.provider == prevProvider and not isOwnedCost then
+					state.openEnded = true
+				end
+			else
+				local hasChildren = type(o.g) == "table" and #o.g > 0
+				if o.itemID and matchIDs[o.itemID] then
+					if o.collectible and not o.collected then state.direct = true end
+					if (o.customTotal or 0) > (o.customProgress or 0) then state.openEnded = true end
+					if (o.costTotal or 0) > 0 and not o.isOwnedCost and not hasChildren then
+						state.openEnded = true
+					end
+				elseif (o.collectible and not o.collected) or (o.trackable and not o.saved) or not hasChildren then
+					state.openEnded = true
+				end
+				if hasChildren then
+					scanATTChildren(o.g, matchIDs, seenHashes, state, isOwnedCost or o.isOwnedCost)
+				end
+			end
+		end
+	end
+end
+
+-- Whether All The Things still needs more of `link` (not yet owned across bags and bank,
+-- nor already accounted for by earlier slots in `taken`).
+-- Returns: needed (boolean), remaining, totalNeeded, alreadyHave.
+function ns.ATTNeeds(link, itemID, taken)
 	if not link or not ns.ATTLoaded() then return false end
 	local ok, group = pcall(_G.AllTheThings.GetLinkReference, link)
 	if not ok or type(group) ~= "table" then return false end
-	if group.collectible and not group.collected then return true end
-	if (group.total or 0) > (group.progress or 0) then return true end
-	return (group.costTotal or 0) > 0
+
+	itemID = itemID or group.itemID or ns.ItemIDFrom(link)
+	local matchIDs = {}
+	if itemID then matchIDs[itemID] = true end
+	if group.itemID then matchIDs[group.itemID] = true end
+	if group.modItemID then matchIDs[group.modItemID] = true end
+
+	local direct = (group.collectible and not group.collected) and 1 or 0
+	local state = { cost = 0, provider = false, openEnded = false, direct = false }
+	if type(group.g) == "table" and #group.g > 0 then
+		scanATTChildren(group.g, matchIDs, {}, state, group.isOwnedCost)
+	else
+		if (group.total or 0) > (group.progress or 0) and direct == 0 then
+			state.openEnded = true
+		end
+		if ((group.costTotal or 0) > 0 or group.isCost) and not group.isOwnedCost then
+			if not group.filledCost and (type(group.costCollectibles) ~= "table" or #group.costCollectibles == 0) then
+				state.provider = true
+			else
+				state.openEnded = true
+			end
+		end
+	end
+	if state.direct then direct = 1 end
+	if (group.customTotal or 0) > (group.customProgress or 0) then
+		state.openEnded = true
+	end
+
+	if state.openEnded then
+		return true, math.huge, math.huge, attOwnedCount(itemID)
+	end
+
+	local totalNeeded = math.max(state.provider and 1 or 0, direct + state.cost)
+	if totalNeeded == 0 and (group.costTotal or 0) > 0 and not group.isOwnedCost then
+		return true, math.huge, math.huge, attOwnedCount(itemID)
+	end
+	if totalNeeded <= 0 then return false end
+
+	local owned = attOwnedCount(itemID)
+	local alreadyTaken = (taken and itemID and taken[itemID]) or 0
+	local remaining = totalNeeded - owned - alreadyTaken
+	if remaining <= 0 then return false, 0, totalNeeded, owned + alreadyTaken end
+	return true, remaining, totalNeeded, owned + alreadyTaken
 end
 
 ---------------------------------------------------------------------------
@@ -343,7 +467,7 @@ function ns.IsContainer(item)
 	return false
 end
 
-function ns.Decide(item, questTaken)
+function ns.Decide(item, questTaken, attTaken)
 	local db = ns.db
 	if item.kind == "money" then return true, "money" end
 	if item.kind == "none" then return false, "nothing to pick up" end
@@ -387,7 +511,18 @@ function ns.Decide(item, questTaken)
 			if prof then return true, "crafting reagent for " .. prof end
 		end
 	end
-	if db.att and ns.ATTNeeds(item.link) then return true, "All The Things says you need it" end
+	if db.att then
+		local need, remaining, totalNeeded, have = ns.ATTNeeds(item.link, item.itemID, attTaken)
+		if need then
+			if attTaken and item.itemID and remaining and remaining < math.huge then
+				attTaken[item.itemID] = (attTaken[item.itemID] or 0) + (item.count or 1)
+			end
+			if totalNeeded and totalNeeded < math.huge then
+				return true, "All The Things needs more (" .. have .. "/" .. totalNeeded .. ")"
+			end
+			return true, "All The Things says you need it"
+		end
+	end
 
 	local row = ns.QualityRow(item.quality)
 	local label = qualityName(item.quality)

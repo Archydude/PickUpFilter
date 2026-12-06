@@ -45,7 +45,7 @@ Defaults: grey and white items need 1s (5s for a full stack); green and better a
 - **Containers:** clams, lockboxes, crates and bloated fish.
 - **Mage comprehension scrolls** on WoW Forever.
 - **Crafting reagents:** take all, or only the ones your checked professions craft with.
-- **What All The Things says you need**, if you use it.
+- **What All The Things says you need**, stopping once you have enough.
 
 ### Your own lists
 **Always pick up** and **Never pick up** lists override every rule. Search any item in the game by name, even ones you've never had, or view each list in its own window.
@@ -76,11 +76,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.9.1.zip`
+**File:** `dist\PickUpFilter-1.9.2.zip`
 
 **Display name**
 ```
-PickUp Filter 1.9.1
+PickUp Filter 1.9.2
 ```
 
 **Release type:** `Release`
@@ -89,6 +89,9 @@ PickUp Filter 1.9.1
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.9.2
+- **All The Things** items now stop being forced once you already have enough across your bags and bank (including across multiple stacks in an AoE loot).
+
 1.9.1
 - With **Take everything when gathering** on and **Skinning** learned, non-skinnable bird corpses (**Carrion Bird** and **Bird of Prey**) now stay filtered normally alongside spiders and crabs.
 

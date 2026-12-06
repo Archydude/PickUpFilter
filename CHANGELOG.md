@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.2
+- **All The Things** items now stop being forced once you already have enough across your bags and bank (including across multiple stacks in an AoE loot).
+
 ## 1.9.1
 - With **Take everything when gathering** on and **Skinning** learned, non-skinnable bird corpses (**Carrion Bird** and **Bird of Prey**) now stay filtered normally alongside spiders and crabs.
 

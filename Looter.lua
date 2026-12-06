@@ -259,7 +259,7 @@ local function processLoot(current, allowDefer)
 	end
 
 	local take, left = {}, {}
-	local questTaken = {}
+	local questTaken, attTaken = {}, {}
 	for slot = 1, GetNumLootItems() do
 		local item = ns.SlotItem(slot)
 		if item.kind ~= "none" and not item.locked then
@@ -268,7 +268,7 @@ local function processLoot(current, allowDefer)
 			if takeAll or (gathering and isSkinnableSlot(slot)) then
 				wanted = true
 			else
-				wanted, reason, value, priceName = ns.Decide(item, questTaken)
+				wanted, reason, value, priceName = ns.Decide(item, questTaken, attTaken)
 				questNeeded = wanted and type(reason) == "string" and reason:sub(1, 11) == "needed for "
 			end
 			local droppedValue
