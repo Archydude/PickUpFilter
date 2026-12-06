@@ -150,6 +150,25 @@ local NON_SKINNABLE_FAMILIES = {
 	Caranguejo = true,   -- ptBR
 	["Краб"] = true,     -- ruRU
 	["螃蟹"] = true,      -- zhCN / zhTW
+	-- Carrion Bird (CreatureFamily 7)
+	["Carrion Bird"] = true,
+	Aasvogel = true,         -- deDE
+	["Carroñero"] = true,    -- esES / esMX
+	Charognard = true,       -- frFR
+	["독수리"] = true,        -- koKR
+	["Ave Carniceira"] = true, -- ptBR
+	["Падальщик"] = true,    -- ruRU
+	["食腐鸟"] = true,        -- zhCN
+	["食腐鳥"] = true,        -- zhTW
+	-- Bird of Prey (CreatureFamily 26)
+	["Bird of Prey"] = true,
+	Raubvogel = true,        -- deDE
+	["Ave rapaz"] = true,    -- esES / esMX
+	["Oiseau de proie"] = true, -- frFR
+	["맹금"] = true,          -- koKR
+	["Ave de Rapina"] = true, -- ptBR
+	["Сова"] = true,         -- ruRU
+	["猛禽"] = true,          -- zhCN / zhTW
 }
 local recentSkinnable = {} -- [guid] = true for skinnable corpses seen recently
 

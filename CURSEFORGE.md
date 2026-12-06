@@ -76,11 +76,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.9.0.zip`
+**File:** `dist\PickUpFilter-1.9.1.zip`
 
 **Display name**
 ```
-PickUp Filter 1.9.0
+PickUp Filter 1.9.1
 ```
 
 **Release type:** `Release`
@@ -89,6 +89,9 @@ PickUp Filter 1.9.0
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.9.1
+- With **Take everything when gathering** on and **Skinning** learned, non-skinnable bird corpses (**Carrion Bird** and **Bird of Prey**) now stay filtered normally alongside spiders and crabs.
+
 1.9.0
 - **Containers:** new option under **Other rules** to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).
 

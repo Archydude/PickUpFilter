@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.9.0",
+	version = "1.9.1",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.9.1",
+			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, non-skinnable bird corpses (|cffffd100Carrion Bird|r and |cffffd100Bird of Prey|r) now stay filtered normally alongside spiders and crabs.",
+		},
 		{ "1.9.0",
 			"|cffffd100Containers:|r new option under |cffffd100Other rules|r to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).",
 		},
@@ -35,11 +38,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 			"|cffffd100Full stack or Per item:|r choose whether stackable items under |cffffd100Check value|r are judged by what a full stack is worth (using |cffffd100Whole stack|r) or by what each individual item is worth (using |cffffd100Single item|r).",
 			"|cffffd100Crafting reagents by profession:|r |cffffd100Crafting reagents|r under |cffffd100Other rules|r can now follow the quality rules, always pick up all crafting reagents, or always pick up only the ones your character's professions craft with — with checkboxes to leave individual professions out (such as Cooking).",
 			"|cffffd100Retail support:|r PickUp Filter now also supports World of Warcraft Retail alongside WoW Forever.",
-		},
-		{ "1.6.1",
-			"Fixed: AoE looting a mob alongside a chest or gathering node no longer bypasses your filter for the whole pull, and Pick Pocket loot is filtered normally.",
-			"Fixed: you can click with an item on your cursor to drop it into the Always pick up or Never pick up boxes, and a character's profile resolves reliably at login.",
-			"Fixed: removed the unused count argument from |cffffd100/puf check|r.",
 		},
 	},
 })

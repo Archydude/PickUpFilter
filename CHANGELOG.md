@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.1
+- With **Take everything when gathering** on and **Skinning** learned, non-skinnable bird corpses (**Carrion Bird** and **Bird of Prey**) now stay filtered normally alongside spiders and crabs.
+
 ## 1.9.0
 - **Containers:** new option under **Other rules** to always pick up clams, lockboxes, junkboxes, crates, bloated fish and other items you can open (on from the start).
 
