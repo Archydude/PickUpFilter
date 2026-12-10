@@ -85,7 +85,7 @@ PickUp Filter 1.9.2
 
 **Release type:** `Release`
 
-**Game versions:** Retail `12.1.5` and `12.1.7`, Forever `1.60.1`.
+**Game versions:** Retail `12.1.7`, Forever `1.60.1`.
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
