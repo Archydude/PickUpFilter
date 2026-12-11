@@ -2,10 +2,13 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.9.3",
+	version = "1.9.4",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.9.4",
+			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, |cffffd100Plaguehound|r and |cffffd100Plaguehound Runt|r corpses are now also looted whole so you can skin them.",
+		},
 		{ "1.9.3",
 			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, |cffffd100Yeti|r and |cffffd100Wendigo|r corpses are now also looted whole so you can skin them, and Skinning corpse detection now works reliably in dungeons and across AoE pulls.",
 		},
@@ -32,9 +35,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 		},
 		{ "1.7.3",
 			"|cffffd100Quest items: Always pick up|r now also picks up regular items needed to finish an active quest objective (like Okra for Westfall Stew), sums the required amount when multiple active quests need the same item, and stops once you have enough.",
-		},
-		{ "1.7.2",
-			"Fixed: |cffffd100Always pick up appearances you haven't collected|r no longer picks up gear whose appearance your account already collected from another item when your current character can't equip that weapon or armor type.",
 		},
 	},
 })

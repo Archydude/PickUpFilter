@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.4
+- With **Take everything when gathering** on and **Skinning** learned, **Plaguehound** and **Plaguehound Runt** corpses are now also looted whole so you can skin them.
+
 ## 1.9.3
 - With **Take everything when gathering** on and **Skinning** learned, **Yeti** and **Wendigo** corpses are now also looted whole so you can skin them, and Skinning corpse detection now works reliably in dungeons and across AoE pulls.
 

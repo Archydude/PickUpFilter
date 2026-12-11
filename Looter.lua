@@ -175,17 +175,28 @@ local NON_SKINNABLE_FAMILIES = {
 	["猛禽"] = true,          -- zhCN / zhTW
 }
 local SKINNABLE_TYPE_IDS = { [1] = true, [2] = true } -- 1 = Beast, 2 = Dragonkin
-local HUMANOID_TYPES = {
+local SPECIAL_CREATURE_TYPES = {
 	-- Humanoid (CreatureType 7): most aren't skinnable, except yetis and wendigos
-	Humanoid = true,     -- enUS / deDE / itIT
-	Humanoide = true,    -- esES / esMX / ptBR
-	["Humanoïde"] = true, -- frFR
-	["인간형"] = true,   -- koKR
-	["Гуманоид"] = true, -- ruRU
-	["人型生物"] = true, -- zhCN / zhTW
+	Humanoid = "humanoid",     -- enUS / deDE / itIT
+	Humanoide = "humanoid",    -- esES / esMX / ptBR
+	["Humanoïde"] = "humanoid", -- frFR
+	["인간형"] = "humanoid",   -- koKR
+	["Гуманоид"] = "humanoid", -- ruRU
+	["人型生物"] = "humanoid", -- zhCN / zhTW
+	-- Demon (CreatureType 3): most aren't skinnable, except Plaguehound runts and plaguehounds
+	Demon = "demon",           -- enUS / itIT
+	["Dämon"] = "demon",       -- deDE
+	Demonio = "demon",         -- esES / esMX
+	["Démon"] = "demon",       -- frFR
+	["악마"] = "demon",         -- koKR
+	["Demônio"] = "demon",     -- ptBR
+	["Демон"] = "demon",       -- ruRU
+	["恶魔"] = "demon",         -- zhCN
+	["惡魔"] = "demon",         -- zhTW
 }
-local HUMANOID_TYPE_ID = 7
-local SKINNABLE_HUMANOID_NPCS = {
+local SPECIAL_TYPE_IDS = { [7] = "humanoid", [3] = "demon" }
+local SKINNABLE_SPECIAL_NPCS = {
+	-- Yetis and wendigos (Humanoid)
 	[1134] = true,   -- Young Wendigo
 	[1135] = true,   -- Wendigo
 	[1271] = true,   -- Old Icebeard
@@ -210,12 +221,25 @@ local SKINNABLE_HUMANOID_NPCS = {
 	[271530] = true, -- Elder Wendigo (Forever)
 	[274258] = true, -- Deepscar Brute (Forever)
 	[274259] = true, -- Deepscar Yeti (Forever)
+	-- Plaguehounds (Demon in Classic/TBC/Forever)
+	[8596] = true,   -- Plaguehound Runt
+	[8597] = true,   -- Plaguehound
+	[8598] = true,   -- Frenzied Plaguehound
+	[8599] = true,   -- Plaguehound Mastiff
 }
-local SKINNABLE_HUMANOID_NAMES = {
-	"yeti", "yéti", "jeti", "wendigo",
-	"йети", "вендиго",
-	"예티", "웬디고",
-	"雪人", "雪怪", "雪霸",
+local SPECIAL_NAME_PATTERNS = {
+	humanoid = {
+		"yeti", "yéti", "jeti", "wendigo",
+		"йети", "вендиго",
+		"예티", "웬디고",
+		"雪人", "雪怪", "雪霸",
+	},
+	demon = {
+		"plaguehound", "seuchenhund", "chien de la peste", "perro de la plaga",
+		"чумной гончей", "чумная гончая",
+		"역병사냥개",
+		"瘟疫猎犬", "瘟疫獵犬",
+	},
 }
 local FALLBACK_UNITS = { "npc", "mouseover", "softinteract", "target" }
 local recentSkinnable = {}     -- [guid] = true for skinnable corpses seen recently
@@ -228,14 +252,15 @@ local function npcIDFromGUID(guid)
 	return id and tonumber(id) or nil
 end
 
-local function isSkinnableHumanoid(unit, guid)
+local function isSkinnableSpecial(unit, guid, specialKey)
 	local npcID = npcIDFromGUID(guid)
-	if npcID and SKINNABLE_HUMANOID_NPCS[npcID] then return true end
-	if UnitName then
+	if npcID and SKINNABLE_SPECIAL_NPCS[npcID] then return true end
+	local patterns = SPECIAL_NAME_PATTERNS[specialKey]
+	if patterns and UnitName then
 		local name = UnitName(unit)
 		if type(name) == "string" and not isSecret(name) then
 			local lower = name:lower()
-			for _, needle in ipairs(SKINNABLE_HUMANOID_NAMES) do
+			for _, needle in ipairs(patterns) do
 				if lower:find(needle, 1, true) then return true end
 			end
 		end
@@ -247,8 +272,9 @@ local function unitSkinnableState(unit, guid)
 	if not UnitCreatureType then return nil end
 	local kind, typeID = UnitCreatureType(unit)
 	if isSecret(kind) or isSecret(typeID) then return nil end
-	if (kind and HUMANOID_TYPES[kind]) or typeID == HUMANOID_TYPE_ID then
-		return isSkinnableHumanoid(unit, guid)
+	local specialKey = (kind and SPECIAL_CREATURE_TYPES[kind]) or (typeID and SPECIAL_TYPE_IDS[typeID])
+	if specialKey then
+		return isSkinnableSpecial(unit, guid, specialKey)
 	end
 	local skinnable = (kind and SKINNABLE_TYPES[kind]) or (typeID and SKINNABLE_TYPE_IDS[typeID])
 	if not skinnable then
@@ -311,7 +337,7 @@ local function inspectSkinnableSources(...)
 			if recentSkinnable[guid] then return true, true end
 			if not recentNonSkinnable[guid] then
 				local npcID = npcIDFromGUID(guid)
-				if npcID and (recentSkinnableNpcs[npcID] or SKINNABLE_HUMANOID_NPCS[npcID]) then return true, true end
+				if npcID and (recentSkinnableNpcs[npcID] or SKINNABLE_SPECIAL_NPCS[npcID]) then return true, true end
 			end
 		end
 	end

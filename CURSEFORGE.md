@@ -40,7 +40,7 @@ One row per item quality, from grey to Legendary:
 Defaults: grey and white items need 1s (5s for a full stack); green and better are always picked up.
 
 ### Always picked up
-- **Gathering is never filtered:** herbs, ore, fish, skins, lockboxes, and beasts, dragonkin and yetis (when Skinning) come in whole.
+- **Gathering is never filtered:** herbs, ore, fish, skins, lockboxes, and beasts, dragonkin, yetis and plaguehounds (when Skinning) come in whole.
 - **Uncollected appearances**, even on grey gear.
 - **Containers:** clams, lockboxes, crates and bloated fish.
 - **Mage comprehension scrolls** on WoW Forever.
@@ -76,11 +76,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.9.3.zip`
+**File:** `dist\PickUpFilter-1.9.4.zip`
 
 **Display name**
 ```
-PickUp Filter 1.9.3
+PickUp Filter 1.9.4
 ```
 
 **Release type:** `Release`
@@ -89,6 +89,9 @@ PickUp Filter 1.9.3
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.9.4
+- With **Take everything when gathering** on and **Skinning** learned, **Plaguehound** and **Plaguehound Runt** corpses are now also looted whole so you can skin them.
+
 1.9.3
 - With **Take everything when gathering** on and **Skinning** learned, **Yeti** and **Wendigo** corpses are now also looted whole so you can skin them, and Skinning corpse detection now works reliably in dungeons and across AoE pulls.
 
