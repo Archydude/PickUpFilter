@@ -99,10 +99,14 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
 	if unit == "player" and isGatherSpell(spellID) then lastGatherCast = GetTime() end
 end)
 
+local function isSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value)
+end
+
 local function hasItemSource(...)
 	for i = 1, select("#", ...), 2 do
 		local guid = select(i, ...)
-		if type(guid) == "string" and guid:find("^Item") then return true end
+		if type(guid) == "string" and not isSecret(guid) and guid:find("^Item") then return true end
 	end
 	return false
 end
@@ -170,28 +174,156 @@ local NON_SKINNABLE_FAMILIES = {
 	["Сова"] = true,         -- ruRU
 	["猛禽"] = true,          -- zhCN / zhTW
 }
-local recentSkinnable = {} -- [guid] = true for skinnable corpses seen recently
+local SKINNABLE_TYPE_IDS = { [1] = true, [2] = true } -- 1 = Beast, 2 = Dragonkin
+local HUMANOID_TYPES = {
+	-- Humanoid (CreatureType 7): most aren't skinnable, except yetis and wendigos
+	Humanoid = true,     -- enUS / deDE / itIT
+	Humanoide = true,    -- esES / esMX / ptBR
+	["Humanoïde"] = true, -- frFR
+	["인간형"] = true,   -- koKR
+	["Гуманоид"] = true, -- ruRU
+	["人型生物"] = true, -- zhCN / zhTW
+}
+local HUMANOID_TYPE_ID = 7
+local SKINNABLE_HUMANOID_NPCS = {
+	[1134] = true,   -- Young Wendigo
+	[1135] = true,   -- Wendigo
+	[1271] = true,   -- Old Icebeard
+	[1388] = true,   -- Vagash
+	[2248] = true,   -- Cave Yeti
+	[2249] = true,   -- Ferocious Yeti
+	[2250] = true,   -- Mountain Yeti
+	[2251] = true,   -- Giant Yeti
+	[5292] = true,   -- Feral Scar Yeti
+	[5293] = true,   -- Hulking Feral Scar
+	[5295] = true,   -- Enraged Feral Scar
+	[5296] = true,   -- Rage Scar Yeti
+	[5297] = true,   -- Elder Rage Scar
+	[5299] = true,   -- Ferocious Rage Scar
+	[7457] = true,   -- Rogue Ice Thistle
+	[7458] = true,   -- Ice Thistle Yeti
+	[7459] = true,   -- Ice Thistle Matriarch
+	[7460] = true,   -- Ice Thistle Patriarch
+	[7848] = true,   -- Lurking Feral Scar
+	[13959] = true,  -- Alterac Yeti
+	[271486] = true, -- Wendigo Shaman (Forever)
+	[271530] = true, -- Elder Wendigo (Forever)
+	[274258] = true, -- Deepscar Brute (Forever)
+	[274259] = true, -- Deepscar Yeti (Forever)
+}
+local SKINNABLE_HUMANOID_NAMES = {
+	"yeti", "yéti", "jeti", "wendigo",
+	"йети", "вендиго",
+	"예티", "웬디고",
+	"雪人", "雪怪", "雪霸",
+}
+local FALLBACK_UNITS = { "npc", "mouseover", "softinteract", "target" }
+local recentSkinnable = {}     -- [guid] = true for skinnable corpses seen recently
+local recentNonSkinnable = {}  -- [guid] = true for confirmed non-skinnable units
+local recentSkinnableNpcs = {} -- [npcID] = true for creature templates seen as skinnable
+
+local function npcIDFromGUID(guid)
+	if type(guid) ~= "string" or isSecret(guid) then return nil end
+	local id = guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+	return id and tonumber(id) or nil
+end
+
+local function isSkinnableHumanoid(unit, guid)
+	local npcID = npcIDFromGUID(guid)
+	if npcID and SKINNABLE_HUMANOID_NPCS[npcID] then return true end
+	if UnitName then
+		local name = UnitName(unit)
+		if type(name) == "string" and not isSecret(name) then
+			local lower = name:lower()
+			for _, needle in ipairs(SKINNABLE_HUMANOID_NAMES) do
+				if lower:find(needle, 1, true) then return true end
+			end
+		end
+	end
+	return false
+end
+
+local function unitSkinnableState(unit, guid)
+	if not UnitCreatureType then return nil end
+	local kind, typeID = UnitCreatureType(unit)
+	if isSecret(kind) or isSecret(typeID) then return nil end
+	if (kind and HUMANOID_TYPES[kind]) or typeID == HUMANOID_TYPE_ID then
+		return isSkinnableHumanoid(unit, guid)
+	end
+	local skinnable = (kind and SKINNABLE_TYPES[kind]) or (typeID and SKINNABLE_TYPE_IDS[typeID])
+	if not skinnable then
+		return (kind ~= nil or typeID ~= nil) and false or nil
+	end
+	local family = UnitCreatureFamily and UnitCreatureFamily(unit)
+	if family and not isSecret(family) and NON_SKINNABLE_FAMILIES[family] then
+		return false
+	end
+	return true
+end
 
 local function recordIfSkinnable(unit)
 	if not (UnitGUID and UnitCreatureType) then return end
 	local guid = UnitGUID(unit)
-	local kind = UnitCreatureType(unit)
-	local family = UnitCreatureFamily and UnitCreatureFamily(unit)
-	if issecretvalue and (issecretvalue(guid) or issecretvalue(kind) or issecretvalue(family)) then return end
-	if type(guid) == "string" and kind and SKINNABLE_TYPES[kind]
-		and not (family and NON_SKINNABLE_FAMILIES[family]) then
+	if type(guid) ~= "string" or isSecret(guid) then return end
+	local state = unitSkinnableState(unit, guid)
+	if state == nil then return end
+	local npcID = npcIDFromGUID(guid)
+	if state then
 		recentSkinnable[guid] = true
+		recentNonSkinnable[guid] = nil
+		if npcID then recentSkinnableNpcs[npcID] = true end
+	else
+		recentNonSkinnable[guid] = true
 	end
+end
+
+local function recordVisibleUnits()
+	for _, unit in ipairs(FALLBACK_UNITS) do recordIfSkinnable(unit) end
+	recordIfSkinnable("focus")
+	if C_NamePlate and C_NamePlate.GetNamePlates then
+		for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
+			if plate and not (plate.IsForbidden and plate:IsForbidden()) then
+				local token = plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
+				if token then recordIfSkinnable(token) end
+			end
+		end
+	end
+	for i = 1, 4 do recordIfSkinnable("party" .. i .. "target") end
 end
 
 ns.On("PLAYER_TARGET_CHANGED", function() recordIfSkinnable("target") end)
 ns.On("UPDATE_MOUSEOVER_UNIT", function() recordIfSkinnable("mouseover") end)
-ns.On("PLAYER_ENTERING_WORLD", function() recentSkinnable = {} end)
+ns.On("NAME_PLATE_UNIT_ADDED", function(unit) if unit then recordIfSkinnable(unit) end end)
+ns.On("PLAYER_ENTERING_WORLD", function()
+	recentSkinnable = {}
+	recentNonSkinnable = {}
+	recentSkinnableNpcs = {}
+end)
 
-local function hasSkinnableSource(...)
+local function inspectSkinnableSources(...)
+	local hasPlain, hasSecret = false, false
 	for i = 1, select("#", ...), 2 do
 		local guid = select(i, ...)
-		if type(guid) == "string" and recentSkinnable[guid] then return true end
+		if isSecret(guid) then
+			hasSecret = true
+		elseif type(guid) == "string" then
+			hasPlain = true
+			if recentSkinnable[guid] then return true, true end
+			if not recentNonSkinnable[guid] then
+				local npcID = npcIDFromGUID(guid)
+				if npcID and (recentSkinnableNpcs[npcID] or SKINNABLE_HUMANOID_NPCS[npcID]) then return true, true end
+			end
+		end
+	end
+	return false, hasPlain and not hasSecret
+end
+
+local function hasSecretLootUnitGUID()
+	if not UnitGUID then return false end
+	for _, unit in ipairs({ "npc", "mouseover", "softinteract" }) do
+		if (not UnitExists or UnitExists(unit)) and isSecret(UnitGUID(unit)) then
+			return true
+		end
 	end
 	return false
 end
@@ -199,17 +331,15 @@ end
 local function isSkinnableSlot(slot)
 	if not (ns.HasProfession and ns.HasProfession(SKINNING)) then return false end
 	if GetLootSourceInfo then
-		return hasSkinnableSource(GetLootSourceInfo(slot))
+		local matched, mapped = inspectSkinnableSources(GetLootSourceInfo(slot))
+		if matched then return true end
+		if mapped and not hasSecretLootUnitGUID() then return false end
 	end
-	for _, unit in ipairs({ "mouseover", "target" }) do
-		if UnitIsDead and UnitIsDead(unit) then
-			local kind = UnitCreatureType and UnitCreatureType(unit)
-			local family = UnitCreatureFamily and UnitCreatureFamily(unit)
-			if not (issecretvalue and (issecretvalue(kind) or issecretvalue(family)))
-				and kind and SKINNABLE_TYPES[kind]
-				and not (family and NON_SKINNABLE_FAMILIES[family]) then
-				return true
-			end
+	for _, unit in ipairs(FALLBACK_UNITS) do
+		local dead = UnitIsDead and UnitIsDead(unit)
+		local guid = UnitGUID and UnitGUID(unit)
+		if dead ~= nil and not isSecret(dead) and dead and unitSkinnableState(unit, guid) == true then
+			return true
 		end
 	end
 	return false
@@ -231,9 +361,7 @@ local function processLoot(current, allowDefer)
 	if session ~= current then return end
 	local gathering = ns.db.gathering
 	if gathering and ns.HasProfession and ns.HasProfession(SKINNING) then
-		recordIfSkinnable("mouseover")
-		recordIfSkinnable("target")
-		recordIfSkinnable("softinteract")
+		recordVisibleUnits()
 	end
 	local takeAll = not ns.char.enabled or (gathering and isGathering())
 

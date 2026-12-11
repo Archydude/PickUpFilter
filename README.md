@@ -71,7 +71,7 @@ TSM and Auctionator count only while they're loaded. The options page says which
 | Currencies | Always pick up, or leave behind | Always pick up |
 | Items with no price | Pick up, or leave behind (for Check value) | Pick up |
 | Most valuable first | On or off | On |
-| Take everything when gathering | On or off: herbs, ore, fishing and skinning are picked up whole, and so are lockboxes, other items you open, and beast/dragonkin corpses (except spiders, crabs and birds) when you have Skinning (world chests are filtered normally) | On |
+| Take everything when gathering | On or off: herbs, ore, fishing and skinning are picked up whole, and so are lockboxes, other items you open, and beast, dragonkin and yeti corpses (except spiders, crabs and birds) when you have Skinning (world chests are filtered normally) | On |
 | Always pick up appearances you haven't collected | On or off: gear with an appearance missing from your collection is picked up whatever its quality or price | On |
 | Always pick up containers | On or off: clams, lockboxes, junkboxes, crates, bloated fish and other items you can open are picked up whatever their quality or price | On |
 | Always pick up Mage comprehension scrolls | On or off: scrolls a Mage can decipher with Comprehension are picked up whatever their quality or price (WoW Forever only) | On |

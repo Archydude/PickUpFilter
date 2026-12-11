@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.3
+- With **Take everything when gathering** on and **Skinning** learned, **Yeti** and **Wendigo** corpses are now also looted whole so you can skin them, and Skinning corpse detection now works reliably in dungeons and across AoE pulls.
+
 ## 1.9.2
 - **All The Things** items now stop being forced once you already have enough across your bags and bank (including across multiple stacks in an AoE loot).
 
