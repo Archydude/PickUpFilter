@@ -28,6 +28,8 @@ local function sortOrder(entry)
 end
 
 local UNCACHE_WAIT = 0.15 -- brief wait for uncached loot items before falling back to noPrice
+local RETRY_WAIT = 0.25   -- interval between retries when an early LootSlot call is dropped or locked
+local MAX_RETRIES = 3     -- up to ~0.75s of retries per session, never looping on errors
 
 local function reportLeft(left)
 	if not ns.db.reportLeft or #left == 0 then return end
@@ -241,14 +243,15 @@ local SPECIAL_NAME_PATTERNS = {
 		"瘟疫猎犬", "瘟疫獵犬",
 	},
 }
-local FALLBACK_UNITS = { "npc", "mouseover", "softinteract", "target" }
+local FALLBACK_UNITS = { "npc", "mouseover", "softinteract", "softenemy", "target" }
 local recentSkinnable = {}     -- [guid] = true for skinnable corpses seen recently
 local recentNonSkinnable = {}  -- [guid] = true for confirmed non-skinnable units
 local recentSkinnableNpcs = {} -- [npcID] = true for creature templates seen as skinnable
 
 local function npcIDFromGUID(guid)
 	if type(guid) ~= "string" or isSecret(guid) then return nil end
-	local id = guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+	local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+	if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
 	return id and tonumber(id) or nil
 end
 
@@ -319,6 +322,8 @@ end
 
 ns.On("PLAYER_TARGET_CHANGED", function() recordIfSkinnable("target") end)
 ns.On("UPDATE_MOUSEOVER_UNIT", function() recordIfSkinnable("mouseover") end)
+ns.On("PLAYER_SOFT_INTERACT_CHANGED", function() recordIfSkinnable("softinteract") end)
+ns.On("PLAYER_SOFT_ENEMY_CHANGED", function() recordIfSkinnable("softenemy") end)
 ns.On("NAME_PLATE_UNIT_ADDED", function(unit) if unit then recordIfSkinnable(unit) end end)
 ns.On("PLAYER_ENTERING_WORLD", function()
 	recentSkinnable = {}
@@ -346,7 +351,7 @@ end
 
 local function hasSecretLootUnitGUID()
 	if not UnitGUID then return false end
-	for _, unit in ipairs({ "npc", "mouseover", "softinteract" }) do
+	for _, unit in ipairs(FALLBACK_UNITS) do
 		if (not UnitExists or UnitExists(unit)) and isSecret(UnitGUID(unit)) then
 			return true
 		end
@@ -383,30 +388,89 @@ local function isGathering()
 	return false
 end
 
+local function slotContentState(slot)
+	local _, _, _, currencyID, _, locked, _, _, _, isCoin = GetLootSlotInfo(slot)
+	local slotType = GetLootSlotType(slot)
+	local hasContent = isCoin or currencyID ~= nil or (slotType ~= nil and slotType ~= Enum.LootSlotType.None)
+	return hasContent, locked == true
+end
+
+local function hasNewSlots(current, numItems)
+	local seen = current.seenSlots
+	if not seen then return numItems > 0 end
+	for slot = 1, numItems do
+		if not seen[slot] and slotContentState(slot) then return true end
+	end
+	return false
+end
+
+local scheduleRetry
+
+local function retryPending(current)
+	current.retryScheduled = nil
+	if session ~= current or current.keepOpen or next(current.pending) == nil then return end
+	current.retries = (current.retries or 0) + 1
+	local remaining = false
+	for _, slot in ipairs(current.takeOrder or {}) do
+		if current.pending[slot] then
+			local hasContent, locked = slotContentState(slot)
+			if not hasContent then
+				current.pending[slot] = nil
+			else
+				remaining = true
+				if not locked then LootSlot(slot) end
+			end
+		end
+	end
+	if remaining then
+		scheduleRetry(current)
+	else
+		closeIfDone()
+	end
+end
+
+scheduleRetry = function(current)
+	if current.retryScheduled or (current.retries or 0) >= MAX_RETRIES
+		or current.keepOpen or next(current.pending) == nil then
+		return
+	end
+	current.retryScheduled = true
+	C_Timer.After(RETRY_WAIT, function() retryPending(current) end)
+end
+
 local function processLoot(current, allowDefer)
 	if session ~= current then return end
+	current.deferring = nil
+	local numItems = GetNumLootItems()
+	-- Retail can fire LOOT_READY before slots populate; let a later LOOT_READY or LOOT_OPENED run.
+	if numItems <= 0 then return end
 	local gathering = ns.db.gathering
 	if gathering and ns.HasProfession and ns.HasProfession(SKINNING) then
 		recordVisibleUnits()
 	end
 	local takeAll = not ns.char.enabled or (gathering and isGathering())
+	current.seenSlots = current.seenSlots or {}
+	local promoteAll = takeAll and not current.takeAll
 
 	-- If any "value"-ruled item isn't cached yet, request its info and retry once briefly
 	-- instead of immediately falling back to db.noPrice.
 	if allowDefer and not takeAll then
 		local waiting = false
-		for slot = 1, GetNumLootItems() do
-			local item = ns.SlotItem(slot)
-			if item.kind == "item" and not item.locked and not item.known and item.itemID
-				and not (gathering and isSkinnableSlot(slot)) then
-				local row = ns.QualityRow(item.quality)
-				if row and row.action == "value" then
-					C_Item.RequestLoadItemDataByID(item.itemID)
-					waiting = true
+		for slot = 1, numItems do
+			if not current.seenSlots[slot] then
+				local item = ns.SlotItem(slot)
+				if item.kind == "item" and not item.locked and not item.known and item.itemID
+					and not (gathering and isSkinnableSlot(slot)) then
+					local row = ns.QualityRow(item.quality)
+					if row and row.action == "value" then
+						C_Item.RequestLoadItemDataByID(item.itemID)
+						waiting = true
+					end
 				end
 			end
 		end
 		if waiting then
+			current.deferring = true
 			C_Timer.After(UNCACHE_WAIT, function() processLoot(current, false) end)
 			return
 		end
@@ -414,31 +478,34 @@ local function processLoot(current, allowDefer)
 
 	local take, left = {}, {}
 	local questTaken, attTaken = {}, {}
-	for slot = 1, GetNumLootItems() do
-		local item = ns.SlotItem(slot)
-		if item.kind ~= "none" and not item.locked then
-			local wanted, reason, value, priceName
-			local questNeeded = false
-			if takeAll or (gathering and isSkinnableSlot(slot)) then
-				wanted = true
-			else
-				wanted, reason, value, priceName = ns.Decide(item, questTaken, attTaken)
-				questNeeded = wanted and type(reason) == "string" and reason:sub(1, 11) == "needed for "
-			end
-			local droppedValue
-			if value then
-				local asStack = item.stackable and ns.db.stackValue ~= "each"
-				if asStack and (item.maxStack or 1) > 0 then
-					droppedValue = (value / item.maxStack) * (item.count or 1)
+	for slot = 1, numItems do
+		if not current.seenSlots[slot] or promoteAll then
+			current.seenSlots[slot] = true
+			local item = ns.SlotItem(slot)
+			if item.kind ~= "none" and not item.locked and not current.pending[slot] then
+				local wanted, reason, value, priceName
+				local questNeeded = false
+				if takeAll or (gathering and isSkinnableSlot(slot)) then
+					wanted = true
 				else
-					droppedValue = value * (item.count or 1)
+					wanted, reason, value, priceName = ns.Decide(item, questTaken, attTaken)
+					questNeeded = wanted and type(reason) == "string" and reason:sub(1, 11) == "needed for "
 				end
+				local droppedValue
+				if value then
+					local asStack = item.stackable and ns.db.stackValue ~= "each"
+					if asStack and (item.maxStack or 1) > 0 then
+						droppedValue = (value / item.maxStack) * (item.count or 1)
+					else
+						droppedValue = value * (item.count or 1)
+					end
+				end
+				local entry = {
+					slot = slot, item = item, value = value, droppedValue = droppedValue,
+					priceName = priceName, questNeeded = questNeeded,
+				}
+				table.insert(wanted and take or left, entry)
 			end
-			local entry = {
-				slot = slot, item = item, value = value, droppedValue = droppedValue,
-				priceName = priceName, questNeeded = questNeeded,
-			}
-			table.insert(wanted and take or left, entry)
 		end
 	end
 
@@ -452,19 +519,45 @@ local function processLoot(current, allowDefer)
 	end
 
 	current.evaluated = true
-	for _, entry in ipairs(take) do current.pending[entry.slot] = true end
-	for _, entry in ipairs(take) do LootSlot(entry.slot) end
+	current.takeAll = takeAll
+	local newSlots, order = {}, current.takeOrder or {}
+	for _, entry in ipairs(take) do
+		current.pending[entry.slot] = true
+		order[#order + 1] = entry.slot
+		newSlots[#newSlots + 1] = entry.slot
+	end
+	current.takeOrder = order
+	for _, slot in ipairs(newSlots) do LootSlot(slot) end
 	reportLeft(left)
+
+	if #newSlots > 0 then scheduleRetry(current) end
 
 	-- Nothing wanted: close once the window has opened, so the corpse keeps the rest.
 	if #take == 0 and #left > 0 then C_Timer.After(0, closeIfDone) end
 end
 
-ns.On("LOOT_READY", function(autoLoot)
+local function handleLootEvent(autoLoot)
 	-- The game is picking up everything itself: its Auto Loot is on, or its Auto Loot key is held.
-	if autoLoot or session then return end
-	session = { pending = {} }
-	processLoot(session, true)
+	if autoLoot then return false end
+	if not session then session = { pending = {}, seenSlots = {} } end
+	if session.deferring then return true end
+	local numItems = GetNumLootItems()
+	if not session.evaluated or (not session.takeAll and ns.db.gathering and isGathering())
+		or hasNewSlots(session, numItems) then
+		processLoot(session, not session.evaluated)
+	end
+	return true
+end
+
+ns.On("LOOT_READY", handleLootEvent)
+
+ns.On("LOOT_SLOT_CHANGED", function(slot)
+	if not session or session.deferring or session.keepOpen then return end
+	if slot and not session.seenSlots[slot] and slotContentState(slot) then
+		processLoot(session, not session.evaluated)
+	elseif next(session.pending) ~= nil then
+		scheduleRetry(session)
+	end
 end)
 
 ns.On("LOOT_SLOT_CLEARED", function(slot)
@@ -473,7 +566,10 @@ ns.On("LOOT_SLOT_CLEARED", function(slot)
 	closeIfDone()
 end)
 
-ns.On("LOOT_OPENED", closeIfDone)
+ns.On("LOOT_OPENED", function(autoLoot)
+	if not handleLootEvent(autoLoot) then return end
+	closeIfDone()
+end)
 
 -- Full bags, or as many of an item as you can carry: what's wanted stays in the loot window.
 ns.On("UI_ERROR_MESSAGE", function(_, message)

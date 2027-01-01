@@ -2,10 +2,15 @@
 ArchdudeWhatsNew:Register("PickUpFilter", {
 	title = "PickUp Filter",
 	icon = "Interface\\Icons\\INV_Misc_Bag_10",
-	version = "1.9.4",
+	version = "1.9.5",
 	seen = "PickUpFilterWhatsNew",
 	saved = { "PickUpFilterDB" },
 	changes = {
+		{ "1.9.5",
+			"|cffffd100Retail professions & reagents:|r |cffffd100Inscription|r and |cffffd100Jewelcrafting|r now appear under |cffffd100Crafting reagents: Always pick up (my professions)|r, and Retail reagents (including Milling herbs, Prospecting/Crushing ores, Unraveling cloth, and fish filleting through Midnight) are now included alongside Forever reagents.",
+			"Fixed: Fishing and double-loot timing in Retail no longer leaves wanted items sitting in an open loot window when slots populate after |cffffd100LOOT_READY|r, |cffffd100IsFishingLoot()|r updates late, or an early loot call is dropped or briefly locked.",
+			"Fixed: Retail Skinning now tracks soft-targeted (|cffffd100softenemy|r / |cffffd100softinteract|r) corpses and falls back to targeted corpses when |cffffd100UnitGUID(\"target\")|r is secret inside dungeons.",
+		},
 		{ "1.9.4",
 			"With |cffffd100Take everything when gathering|r on and |cffffd100Skinning|r learned, |cffffd100Plaguehound|r and |cffffd100Plaguehound Runt|r corpses are now also looted whole so you can skin them.",
 		},
@@ -32,9 +37,6 @@ ArchdudeWhatsNew:Register("PickUpFilter", {
 		},
 		{ "1.7.4",
 			"Fixed: with |cffffd100Loot window afterwards|r set to |cffffd100Close it|r, the loot window no longer stays open with leftover junk when wanted items clear before the loot window finishes opening.",
-		},
-		{ "1.7.3",
-			"|cffffd100Quest items: Always pick up|r now also picks up regular items needed to finish an active quest objective (like Okra for Westfall Stew), sums the required amount when multiple active quests need the same item, and stops once you have enough.",
 		},
 	},
 })

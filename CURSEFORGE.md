@@ -76,11 +76,11 @@ This addon was made with AI.
 
 ## B. Upload File form
 
-**File:** `dist\PickUpFilter-1.9.4.zip`
+**File:** `dist\PickUpFilter-1.9.5.zip`
 
 **Display name**
 ```
-PickUp Filter 1.9.4
+PickUp Filter 1.9.5
 ```
 
 **Release type:** `Release`
@@ -89,6 +89,11 @@ PickUp Filter 1.9.4
 
 **Changelog** (paste only the newest part; paste older parts too if they never went up)
 ```markdown
+1.9.5
+- **Retail professions & reagents:** **Inscription** and **Jewelcrafting** now appear under **Crafting reagents: Always pick up (my professions)**, and Retail reagents (including Milling herbs, Prospecting/Crushing ores, Unraveling cloth, and fish filleting through Midnight) are now included alongside Forever reagents.
+- Fixed: Fishing and double-loot timing in Retail no longer leaves wanted items sitting in an open loot window when slots populate after `LOOT_READY`, `IsFishingLoot()` updates late, or an early loot call is dropped or briefly locked.
+- Fixed: Retail Skinning now tracks soft-targeted (`softenemy` / `softinteract`) corpses and falls back to targeted corpses when `UnitGUID("target")` is secret inside dungeons.
+
 1.9.4
 - With **Take everything when gathering** on and **Skinning** learned, **Plaguehound** and **Plaguehound Runt** corpses are now also looted whole so you can skin them.
 
